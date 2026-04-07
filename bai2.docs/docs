@@ -1,0 +1,15 @@
+Trang JSP hiện tại tồn tại nhiều lỗi về cú pháp và thiết kế, cụ thể như sau:
+
+Thứ nhất, việc khai báo biến <%! private int requestCounter = 0; %> là một lỗi nghiêm trọng về Race Condition. Biến này là biến dùng chung cho toàn bộ servlet, nên khi có nhiều người dùng truy cập cùng lúc, giá trị sẽ bị thay đổi không kiểm soát, dẫn đến sai lệch dữ liệu và không đảm bảo an toàn luồng (thread-safe).
+
+Thứ hai, đoạn mã <% requestCounter++; %> thể hiện việc xử lý logic ngay trong JSP. Đây là vi phạm nguyên tắc thiết kế “Thin View”, vì JSP chỉ nên dùng để hiển thị dữ liệu, không nên chứa logic nghiệp vụ. Điều này khiến code khó bảo trì và khó mở rộng.
+
+Thứ ba, việc sử dụng <%= student.getName() %> để hiển thị dữ liệu có thể gây ra lỗ hổng XSS (Cross-Site Scripting). Nếu dữ liệu đầu vào chứa mã độc (ví dụ script), nó sẽ được render trực tiếp lên trình duyệt, gây nguy hiểm cho người dùng.
+
+Thứ tư, sử dụng vòng lặp Java như <% for(...) { %> là một dạng Scriptlet, làm cho code JSP trở nên rối rắm, khó đọc và không đúng chuẩn mô hình MVC. Việc này nên được thay thế bằng JSTL.
+
+Thứ năm, biểu thức <%= student.getScore() %>; có dấu chấm phẩy ở cuối là không cần thiết. Trong JSP Expression, dấu ; có thể gây lỗi cú pháp hoặc làm chương trình không biên dịch được.
+
+Thứ sáu, việc sử dụng comment HTML <!-- comment --> là không phù hợp cho ghi chú nội bộ. Nội dung comment này vẫn được gửi về phía client, có thể làm lộ thông tin hệ thống. Thay vào đó nên dùng JSP Comment <%-- --%>.
+
+Cuối cùng, việc sử dụng điều kiện <% if (...) { %> trong JSP tiếp tục là một lỗi về thiết kế, vì logic điều kiện nên được xử lý ở Controller, không nên đặt trong View.
